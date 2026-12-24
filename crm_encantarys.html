@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Encantarys · CRM v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Cinzel:wght@400;600;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --midnight:#0d0a1a; --violet:#1a1040; --surface:#16122a;
+  --gold:#c9a84c; --gold-lt:#e8cc7a; --gold-pale:#fff8e8;
+  --cream:#faf7f2; --cream-mid:#f0ebe1;
+  --ink:#1a1714; --ink-soft:#3d3830; --ink-dim:rgba(26,23,20,.45);
+  --ok:#2d6a4f; --ok-bg:#d8f3dc;
+  --warn:#b8860b; --warn-bg:#fff3cd;
+  --err:#c1121f; --err-bg:#ffe0e0;
+  --info:#1a6090; --info-bg:#dbeafe;
+  --border:rgba(201,168,76,.18);
+  --r:12px; --r-sm:8px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;font-weight:300;background:var(--cream);color:var(--ink);min-height:100vh;font-size:14px;}
+
+/* ── TOPO ── */
+.topo{background:var(--midnight);padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(201,168,76,.15);}
+.topo-logo{font-family:'Cinzel',serif;font-weight:900;font-size:18px;letter-spacing:2px;background:linear-gradient(135deg,var(--gold-lt),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.topo-sub{font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.25);text-transform:uppercase;}
+.topo-spacer{flex:1;}
+.topo-btn{background:none;border:1px solid rgba(201,168,76,.3);color:var(--gold);padding:6px 14px;border-radius:20px;font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;letter-spacing:.05em;transition:all .15s;}
+.topo-btn:hover{background:var(--gold-pale);color:var(--ink);}
+.topo-btn.primary{background:var(--gold);color:var(--midnight);border-color:var(--gold);font-weight:500;}
+.topo-btn.primary:hover{background:var(--gold-lt);}
+
+/* ── NAV TABS ── */
+.nav-tabs{background:white;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;gap:0;}
+.nav-tab{padding:12px 18px;font-size:12px;letter-spacing:.08em;color:var(--ink-soft);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Outfit',sans-serif;}
+.nav-tab:hover{color:var(--ink);}
+.nav-tab.ativo{color:var(--gold);border-bottom-color:var(--gold);font-weight:500;}
+.nav-badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:var(--midnight);font-size:10px;font-weight:600;text-align:center;line-height:18px;padding:0 4px;margin-left:6px;}
+
+/* ── PÁGINAS ── */
+.pagina{display:none;padding:16px;}
+.pagina.ativa{display:block;}
+
+/* ── DASHBOARD ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.stat-card{background:white;border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;}
+.stat-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;}
+.stat-valor{font-family:'Fraunces',serif;font-size:26px;font-weight:300;color:var(--ink);line-height:1;}
+.stat-sub{font-size:10px;color:var(--ink-dim);margin-top:4px;}
+.stat-card.gold .stat-valor{color:var(--gold);}
+.stat-card.ok .stat-valor{color:var(--ok);}
+
+.sec-titulo{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.sec-titulo::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── EVENTO CARD (na lista e dashboard) ── */
+.ev-card{background:white;border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;}
+.ev-card:hover{border-color:var(--gold);}
+.ev-card.urgente{border-left:3px solid var(--gold);}
+.ev-card-topo{display:flex;align-items:flex-start;gap:10px;}
+.ev-data{font-family:'Fraunces',serif;font-size:22px;font-weight:300;color:var(--ink-dim);min-width:28px;text-align:center;line-height:1;}
+.ev-mes{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-dim);text-align:center;}
+.ev-info{flex:1;}
+.ev-nome{font-size:14px;font-weight:500;color:var(--ink);}
+.ev-tema{font-size:12px;color:var(--ink-soft);margin-top:1px;}
+.ev-rodape{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:400;}
+.badge-status-realizado{background:var(--ok-bg);color:var(--ok);}
+.badge-status-fechado{background:var(--info-bg);color:var(--info);}
+.badge-status-prospect{background:var(--warn-bg);color:var(--warn);}
+.badge-status-arquivado{background:var(--cream-mid);color:var(--ink-dim);}
+.badge-status-cancelado{background:var(--err-bg);color:var(--err);}
+.badge-status-retorno{background:#e8d5ff;color:#6b21a8;}
+.badge-cliente{background:var(--ok-bg);color:var(--ok);}
+.ev-card.futuro{border-left:3px solid var(--gold);box-shadow:0 2px 8px rgba(201,168,76,.1);}
+.ev-card.passado{opacity:.72;}
+.status-opts{display:grid;gap:6px;}
+.badge-kit{background:rgba(201,168,76,.12);color:var(--warn);border:1px solid rgba(201,168,76,.25);}
+.badge-vip{background:linear-gradient(135deg,#ffd700,#ffa500);color:#fff;font-weight:600;}
+.badge-repeat{background:var(--violet);color:rgba(255,255,255,.85);}
+.ev-valor{margin-left:auto;font-size:12px;font-weight:500;color:var(--ok);}
+.ev-valor.pendente{color:var(--err);}
+.ev-dias{font-size:10px;color:var(--gold);font-weight:500;}
+
+/* ── LISTA DE CLIENTES ── */
+.search-bar{background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:10px 14px;width:100%;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);outline:none;margin-bottom:12px;transition:border-color .2s;}
+.search-bar:focus{border-color:var(--gold);}
+.search-bar::placeholder{color:var(--ink-dim);}
+
+.filter-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;}
+.filter-pill{background:var(--cream-mid);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;transition:all .12s;}
+.filter-pill.ativo,.filter-pill:hover{background:var(--gold-pale);border-color:var(--gold);color:var(--ink);}
+
+.cl-card{background:white;border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:12px;}
+.cl-card:hover{border-color:var(--gold);}
+.cl-avatar{width:40px;height:40px;border-radius:50%;background:var(--midnight);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:14px;color:var(--gold-lt);flex-shrink:0;}
+.cl-info{flex:1;min-width:0;}
+.cl-nome{font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cl-meta{font-size:11px;color:var(--ink-dim);margin-top:2px;}
+.cl-badges{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex-shrink:0;}
+
+/* ── PERFIL DO CLIENTE ── */
+.perfil-overlay{display:none;position:fixed;inset:0;z-index:300;background:var(--cream);overflow-y:auto;}
+.perfil-overlay.aberto{display:block;}
+.perfil-topo{background:var(--midnight);padding:16px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;}
+.btn-voltar{background:none;border:1px solid rgba(201,168,76,.3);color:var(--gold);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;}
+.perfil-nome-topo{font-family:'Cinzel',serif;font-size:16px;color:var(--gold-lt);letter-spacing:.08em;flex:1;}
+.btn-edit-cl{background:none;border:1px solid rgba(201,168,76,.3);color:var(--gold);padding:5px 12px;border-radius:20px;font-size:11px;cursor:pointer;}
+
+.perfil-header{background:white;padding:20px 18px;border-bottom:1px solid var(--border);}
+.perfil-avatar-row{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+.perfil-avatar{width:52px;height:52px;border-radius:50%;background:var(--midnight);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:18px;color:var(--gold-lt);flex-shrink:0;}
+.perfil-nome{font-family:'Fraunces',serif;font-size:20px;font-weight:300;color:var(--ink);}
+.perfil-fone{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+.perfil-tags-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.perfil-notas{background:var(--cream-mid);border-radius:var(--r-sm);padding:10px 12px;font-size:12px;color:var(--ink-soft);line-height:1.5;}
+
+.timeline-header{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;}
+.timeline-titulo{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);}
+.btn-novo-ev{background:var(--midnight);color:var(--gold-lt);border:none;border-radius:20px;padding:7px 14px;font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;letter-spacing:.04em;}
+
+.timeline-body{padding:12px 18px;}
+.timeline-item{position:relative;padding-left:28px;margin-bottom:4px;}
+.timeline-dot{position:absolute;left:4px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid white;box-shadow:0 0 0 2px var(--border);}
+.timeline-line{position:absolute;left:8px;top:26px;width:1px;bottom:-4px;background:var(--border);}
+.timeline-item:last-child .timeline-line{display:none;}
+
+/* ── CATÁLOGO ── */
+.kit-card{background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;}
+.kit-card.selecionado{border-color:var(--gold);background:var(--gold-pale);}
+.kit-nome{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:4px;}
+.kit-preco{font-size:18px;font-weight:600;color:var(--gold);margin-bottom:6px;}
+.kit-desc{font-size:12px;color:var(--ink-soft);line-height:1.55;}
+.kit-itens{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.kit-item{background:var(--cream-mid);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--ink-soft);}
+
+/* ── VOZ ── */
+.voz-card{background:white;border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden;}
+.voz-head{padding:12px 16px;background:rgba(201,168,76,.06);display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.voz-titulo{font-size:12px;font-weight:500;color:var(--ink);}
+.voz-label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);}
+.voz-body{padding:12px 16px;font-size:13px;color:var(--ink-soft);line-height:1.7;background:var(--cream);}
+.voz-template{background:white;border-left:3px solid rgba(201,168,76,.4);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 12px;margin-top:8px;font-size:12px;line-height:1.65;white-space:pre-wrap;}
+.btn-copiar{margin-top:8px;padding:5px 12px;background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);font-size:11px;color:var(--gold);cursor:pointer;transition:all .12s;}
+.btn-copiar:hover{background:var(--gold-pale);border-color:var(--gold);}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:400;background:rgba(13,10,26,.7);align-items:flex-end;justify-content:center;}
+.modal-overlay.aberto{display:flex;}
+.modal{background:white;border-radius:var(--r) var(--r) 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:20px 18px 32px;}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px;}
+.modal-titulo{font-family:'Fraunces',serif;font-size:20px;font-weight:300;color:var(--ink);margin-bottom:16px;}
+
+.campo{margin-bottom:14px;}
+.campo-label{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;margin-bottom:6px;display:block;}
+.campo-input,.campo-select,.campo-textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s;}
+.campo-input:focus,.campo-select:focus,.campo-textarea:focus{border-color:var(--gold);background:white;}
+.campo-textarea{resize:none;line-height:1.5;}
+.campo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.status-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.status-opt{padding:8px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:12px;text-align:center;cursor:pointer;transition:all .12s;}
+.status-opt:hover{border-color:var(--gold);}
+.status-opt.ativo-realizado{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:500;}
+.status-opt.ativo-fechado{background:var(--info-bg);border-color:var(--info);color:var(--info);font-weight:500;}
+.status-opt.ativo-prospect{background:var(--warn-bg);border-color:var(--warn);color:var(--warn);font-weight:500;}
+.status-opt.ativo-arquivado{background:var(--cream-mid);border-color:var(--ink-dim);color:var(--ink-dim);font-weight:500;}
+.status-opt.ativo-cancelado{background:var(--err-bg);border-color:var(--err);color:var(--err);font-weight:500;}
+
+.toggle-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--cream);border:1.5px solid var(--border);border-radius:var(--r-sm);cursor:pointer;}
+.toggle-row.ativo{background:var(--gold-pale);border-color:var(--gold);}
+.toggle-box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:white;}
+.toggle-row.ativo .toggle-box{background:var(--gold);border-color:var(--gold);}
+.toggle-tick{color:white;font-size:11px;display:none;}
+.toggle-row.ativo .toggle-tick{display:block;}
+.toggle-label{font-size:13px;color:var(--ink);}
+.toggle-badge{margin-left:auto;font-size:11px;color:var(--gold);background:rgba(201,168,76,.15);padding:2px 8px;border-radius:10px;}
+
+.btn-salvar{width:100%;padding:14px;background:var(--midnight);color:white;border:none;border-radius:var(--r);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-top:16px;}
+.btn-salvar:hover{background:var(--violet);}
+.btn-perigo{width:100%;padding:11px;background:transparent;color:var(--err);border:1px solid rgba(193,18,31,.2);border-radius:var(--r);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;margin-top:8px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--midnight);color:white;padding:12px 20px;border-radius:var(--r);font-size:13px;z-index:1000;transition:transform .25s;white-space:nowrap;border:1px solid rgba(201,168,76,.2);box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:rgba(45,106,79,.4);}
+.toast.err{border-color:rgba(193,18,31,.35);}
+
+/* ── QUICK ACTIONS ── */
+.qa-row{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.qa-btn{border:none;border-radius:var(--r-sm);padding:7px 10px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all .12s;flex:1;}
+.qa-ok{background:var(--ok-bg);color:var(--ok);}
+.qa-ok:hover{background:#b7e4c7;}
+.qa-pag{background:var(--info-bg);color:var(--info);}
+.qa-pag:hover{background:#bfdbfe;}
+.qa-edit{background:var(--cream-mid);color:var(--ink-soft);flex:0;padding:7px 12px;}
+.qa-edit:hover{background:var(--border);}
+
+/* modal mini pagamento */
+.modal-mini{background:white;border-radius:var(--r) var(--r) 0 0;width:100%;max-height:60vh;overflow-y:auto;padding:20px 18px 32px;}
+@media(min-width:640px){.modal-mini{border-radius:var(--r);max-width:360px;}}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:40px 20px;color:var(--ink-dim);}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:.4;}
+.empty-txt{font-family:'Fraunces',serif;font-size:16px;font-weight:300;margin-bottom:6px;}
+.empty-sub{font-size:12px;}
+
+/* ── KIT SELECT NO MODAL ── */
+.kit-opts{display:flex;flex-direction:column;gap:6px;}
+.kit-opt{padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);cursor:pointer;transition:all .12s;display:flex;justify-content:space-between;align-items:center;}
+.kit-opt:hover{border-color:var(--gold);}
+.kit-opt.ativo{background:var(--gold-pale);border-color:var(--gold);}
+.kit-opt-nome{font-size:13px;color:var(--ink);font-weight:400;}
+.kit-opt-preco{font-size:13px;color:var(--gold);font-weight:500;}
+
+@media(min-width:640px){
+  .stats-grid{grid-template-columns:repeat(4,1fr);}
+  .modal-overlay{align-items:center;}
+  .modal{border-radius:var(--r);max-width:480px;max-height:88vh;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPO -->
+<header class="topo">
+  <div>
+    <div class="topo-logo">ENCANTARYS</div>
+    <div class="topo-sub">CRM · Pegue e Monte</div>
+  </div>
+  <div class="topo-spacer"></div>
+  <button class="topo-btn primary" onclick="abrirModalNovoCliente()">+ Cliente</button>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <button class="nav-tab ativo" onclick="irPagina('dashboard',this)">Dashboard</button>
+  <button class="nav-tab" onclick="irPagina('clientes',this)">Clientes <span class="nav-badge" id="badge-clientes">0</span></button>
+  <button class="nav-tab" onclick="irPagina('catalogo',this)">Catálogo</button>
+  <button class="nav-tab" onclick="irPagina('voz',this)">Voz da Fernanda</button>
+</nav>
+
+<!-- ════════════ DASHBOARD ════════════ -->
+<div class="pagina ativa" id="pg-dashboard">
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="sec-titulo">Próximos 14 dias</div>
+  <div id="proximos-eventos"></div>
+  <div class="sec-titulo" style="margin-top:16px;">Alertas de pagamento</div>
+  <div id="alertas-pag"></div>
+</div>
+
+<!-- ════════════ CLIENTES ════════════ -->
+<div class="pagina" id="pg-clientes">
+  <input class="search-bar" type="text" id="search-input" placeholder="🔍  Buscar por nome ou telefone..." oninput="filtrarClientes()">
+  <div class="filter-pills">
+    <button class="filter-pill ativo" onclick="setFiltro('todos',this)">Todos</button>
+    <button class="filter-pill" onclick="setFiltro('futuros',this)">Com evento futuro</button>
+    <button class="filter-pill" onclick="setFiltro('prospects',this)">Prospects</button>
+    <button class="filter-pill" onclick="setFiltro('repeat',this)">Clientes repeat</button>
+    <button class="filter-pill" onclick="setFiltro('vip',this)">VIP</button>
+  </div>
+  <div id="lista-clientes"></div>
+</div>
+
+<!-- ════════════ CATÁLOGO ════════════ -->
+<div class="pagina" id="pg-catalogo">
+  <div class="sec-titulo" style="margin-top:4px;">Combos disponíveis</div>
+  <div id="catalogo-kits"></div>
+  <div class="sec-titulo" style="margin-top:8px;">Extras</div>
+  <div id="catalogo-extras"></div>
+  <div class="sec-titulo" style="margin-top:8px;">Temas trabalhados</div>
+  <div id="catalogo-temas"></div>
+</div>
+
+<!-- ════════════ VOZ DA FERNANDA ════════════ -->
+<div class="pagina" id="pg-voz">
+  <p style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+    Scripts e expressões capturados das conversas reais com clientes — base para treinar a IA de atendimento no futuro.
+  </p>
+  <div id="voz-cards"></div>
+</div>
+
+<!-- ════════════ PERFIL DO CLIENTE ════════════ -->
+<div class="perfil-overlay" id="perfil-overlay">
+  <header class="perfil-topo">
+    <button class="btn-voltar" onclick="fecharPerfil()">←</button>
+    <div class="perfil-nome-topo" id="perfil-nome-topo">—</div>
+    <button class="btn-edit-cl" onclick="editarClienteAtual()">✏️ Editar</button>
+  </header>
+
+  <div class="perfil-header">
+    <div class="perfil-avatar-row">
+      <div class="perfil-avatar" id="perfil-avatar">?</div>
+      <div>
+        <div class="perfil-nome" id="perfil-nome-h">—</div>
+        <div class="perfil-fone" id="perfil-fone-h">—</div>
+      </div>
+    </div>
+    <div class="perfil-tags-row" id="perfil-tags-row"></div>
+    <div class="perfil-notas" id="perfil-notas-h" style="display:none;"></div>
+  </div>
+
+  <div class="timeline-header">
+    <span class="timeline-titulo">Timeline de eventos</span>
+    <button class="btn-novo-ev" onclick="novoEventoClienteAtual()">+ Novo evento</button>
+  </div>
+  <div class="timeline-body" id="timeline-body"></div>
+</div>
+
+<!-- ════════════ MODAL EVENTO ════════════ -->
+<div class="modal-overlay" id="modal-ev">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo" id="modal-ev-titulo">Novo evento</div>
+    <input type="hidden" id="ev-cliente-id">
+    <input type="hidden" id="ev-id">
+
+    <div class="campo-row">
+      <div class="campo">
+        <label class="campo-label">Data e hora da festa</label>
+        <div style="display:flex;gap:8px;">
+          <input class="campo-input" type="date" id="ev-data" style="flex:2;min-width:0;">
+          <input class="campo-input" type="time" id="ev-hora" style="flex:1;min-width:0;" title="Hora em que a festa comeca">
+        </div>
+      </div>
+      <div class="campo">
+        <label class="campo-label">Tipo</label>
+        <select class="campo-select" id="ev-tipo">
+          <option value="Aniversário Infantil">Aniversário Infantil</option>
+          <option value="Chá de Bebê">Chá de Bebê</option>
+          <option value="Chá de Fraldas">Chá de Fraldas</option>
+          <option value="Chá de Panela">Chá de Panela</option>
+          <option value="Chá Revelação">Chá Revelação</option>
+          <option value="Casamento">Casamento</option>
+          <option value="Aniversário Adulto">Aniversário Adulto</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="campo-row">
+      <div class="campo">
+        <label class="campo-label">Nome da criança</label>
+        <input class="campo-input" type="text" id="ev-crianca" placeholder="Opcional">
+      </div>
+      <div class="campo">
+        <label class="campo-label">Tema</label>
+        <input class="campo-input" type="text" id="ev-tema" placeholder="Ex: Bluey, Capivara...">
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Kit</label>
+      <div class="kit-opts" id="kit-opts-modal"></div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Personalização de tema (+R$30)</label>
+      <div class="toggle-row" id="toggle-custom" onclick="toggleCampo('toggle-custom','ev-custom')">
+        <input type="hidden" id="ev-custom" value="false">
+        <div class="toggle-box"><span class="toggle-tick">✓</span></div>
+        <span class="toggle-label">Tema personalizado</span>
+        <span class="toggle-badge">+R$30</span>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Entrega a domicílio</label>
+      <div class="toggle-row" id="toggle-entrega" onclick="toggleCampo('toggle-entrega','ev-entrega');toggleFrete()">
+        <input type="hidden" id="ev-entrega" value="false">
+        <div class="toggle-box"><span class="toggle-tick">✓</span></div>
+        <span class="toggle-label">Entrega + recolhimento</span>
+        <span class="toggle-badge" id="badge-frete-label">R$5/km · mín R$30</span>
+      </div>
+    </div>
+
+    <div id="campo-frete" style="display:none;">
+      <div class="campo-row" style="margin-bottom:4px;">
+        <div class="campo">
+          <label class="campo-label">Distância até o local (km)</label>
+          <input class="campo-input" type="number" id="ev-km" placeholder="Ex: 5" oninput="calcFrete()">
+        </div>
+        <div class="campo">
+          <label class="campo-label">Frete calculado (R$)</label>
+          <input class="campo-input" type="number" id="ev-frete" placeholder="Auto" oninput="calcTotal()">
+        </div>
+      </div>
+      <div id="frete-info" style="font-size:11px;color:var(--ink-dim);margin-bottom:10px;padding:6px 10px;background:var(--cream-mid);border-radius:6px;">Informe só a distância de ida (Prado → local). O valor já cobre levar e buscar.</div>
+      <div class="campo">
+        <label class="campo-label">Endereço de entrega</label>
+        <input class="campo-input" type="text" id="ev-endereco" placeholder="Rua, número, bairro, cidade..." oninput="atualizarMaps()" style="margin-bottom:8px;">
+        <div id="maps-actions" style="display:none;gap:6px;flex-wrap:wrap;">
+          <a id="maps-link" href="#" target="_blank" style="padding:7px 12px;background:var(--midnight);color:var(--gold);border-radius:var(--r-sm);font-size:12px;text-decoration:none;display:inline-block;">🗺️ Abrir no Maps</a>
+          <button type="button" onclick="copiarLinkMaps()" style="padding:7px 12px;background:transparent;border:1px solid var(--border);color:var(--ink-soft);border-radius:var(--r-sm);font-size:12px;cursor:pointer;">🔗 Copiar link</button>
+          <button type="button" onclick="copiarEndereco()" style="padding:7px 12px;background:transparent;border:1px solid var(--border);color:var(--ink-soft);border-radius:var(--r-sm);font-size:12px;cursor:pointer;">📋 Copiar endereço</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--cream-mid);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:14px;font-size:12px;" id="total-breakdown"></div>
+
+    <div class="campo-row">
+      <div class="campo">
+        <label class="campo-label">Total (R$)</label>
+        <input class="campo-input" type="number" id="ev-total" placeholder="0" oninput="calcPendente()">
+      </div>
+      <div class="campo">
+        <label class="campo-label">Valor pago (R$)</label>
+        <input class="campo-input" type="number" id="ev-pago" placeholder="0" oninput="calcPendente()">
+      </div>
+    </div>
+    <div id="pendente-label" style="font-size:11px;color:var(--err);margin-top:-8px;margin-bottom:8px;"></div>
+
+    <div class="campo">
+      <label class="campo-label">Status</label>
+      <div class="status-opts" id="status-opts-ev" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="status-opt" onclick="setStatusEv('Prospect',this)">🔍 Prospect</div>
+        <div class="status-opt" onclick="setStatusEv('Retorno',this)">🔁 Retorno</div>
+        <div class="status-opt" onclick="setStatusEv('Fechado',this)">📋 Fechado</div>
+        <div class="status-opt" onclick="setStatusEv('Realizado',this)">✅ Realizado</div>
+        <div class="status-opt" onclick="setStatusEv('Arquivado',this)">📁 Arquivado</div>
+        <div class="status-opt" onclick="setStatusEv('Cancelado',this)">❌ Cancelado</div>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Notas internas</label>
+      <textarea class="campo-textarea" id="ev-notas" rows="2" placeholder="Observações..."></textarea>
+    </div>
+
+    <button type="button" onclick="copiarContrato()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:var(--r-sm);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;margin-bottom:8px;">📄 Copiar contrato pra colar no WhatsApp</button>
+    <button class="btn-salvar" onclick="salvarEvento()">Salvar evento</button>
+    <button class="btn-perigo" id="btn-excluir-ev" onclick="excluirEventoAtual()" style="display:none;">Excluir este evento</button>
+    <button style="width:100%;padding:11px;background:transparent;border:none;color:var(--ink-dim);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;margin-top:4px;" onclick="fecharModal('modal-ev')">Cancelar</button>
+  </div>
+</div>
+
+<!-- ════════════ MODAL CLIENTE ════════════ -->
+<div class="modal-overlay" id="modal-cl">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo" id="modal-cl-titulo">Novo cliente</div>
+    <input type="hidden" id="cl-id">
+
+    <div class="campo">
+      <label class="campo-label">Nome <span style="color:var(--gold);">*</span></label>
+      <input class="campo-input" type="text" id="cl-nome" placeholder="Nome completo">
+    </div>
+    <div class="campo">
+      <label class="campo-label">WhatsApp</label>
+      <input class="campo-input" type="tel" id="cl-fone" placeholder="22 9xxxx-xxxx">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Tags</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div class="toggle-row" id="tag-vip-toggle" onclick="toggleTag('VIP')" style="flex:1;min-width:120px;padding:7px 10px;">
+          <input type="hidden" id="tag-vip" value="false">
+          <div class="toggle-box" id="tag-vip-box"><span class="toggle-tick">✓</span></div>
+          <span class="toggle-label" style="font-size:12px;">👑 VIP</span>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--ink-dim);margin-top:6px;">🔄 Repeat é aplicado automaticamente quando a cliente faz um 2º evento.</div>
+    </div>
+    <div class="campo">
+      <label class="campo-label">Notas sobre a cliente</label>
+      <textarea class="campo-textarea" id="cl-notas" rows="3" placeholder="Preferências, filhos, observações pessoais..."></textarea>
+    </div>
+
+    <button class="btn-salvar" onclick="salvarCliente()">Salvar cliente</button>
+    <button class="btn-perigo" id="btn-excluir-cl" onclick="excluirClienteAtual()" style="display:none;">Excluir cliente</button>
+    <button style="width:100%;padding:11px;background:transparent;border:none;color:var(--ink-dim);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;margin-top:4px;" onclick="fecharModal('modal-cl')">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="loading-overlay" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(13,10,26,.75);align-items:center;justify-content:center;flex-direction:column;gap:14px;"><div style="width:36px;height:36px;border:3px solid rgba(201,168,76,.25);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;"></div><div style="font-family:Cinzel,serif;font-size:12px;letter-spacing:.2em;color:var(--gold-lt);text-transform:uppercase;">Carregando...</div></div><style>@keyframes spin{to{transform:rotate(360deg);}}</style>
+
+<!-- DESTRAVA — 10/09/2026. A chave NAO fica escrita nesta pagina: e digitada uma vez
+     por aparelho e guardada no proprio navegador. Se ela morasse no HTML, qualquer um
+     que abrisse o codigo-fonte teria a chave, e o portao no Apps Script nao valeria nada. -->
+<div id="destrava-overlay" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(13,10,26,.94);align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:340px;width:100%;text-align:center;">
+    <div style="font-family:Cinzel,serif;font-size:13px;letter-spacing:.22em;color:var(--gold-lt);text-transform:uppercase;margin-bottom:10px;">Encantarys</div>
+    <div style="font-family:'Fraunces',serif;font-size:20px;font-weight:300;color:#fff;margin-bottom:6px;">Chave de acesso</div>
+    <p id="destrava-msg" style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.6);margin:0 0 18px;">Digite a chave uma vez. Este aparelho lembra dela.</p>
+    <input id="destrava-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="chave"
+           style="width:100%;padding:13px 14px;font-size:16px;border-radius:10px;border:1px solid rgba(201,168,76,.35);background:rgba(255,255,255,.06);color:#fff;text-align:center;margin-bottom:12px;">
+    <button id="destrava-btn" style="width:100%;padding:13px;font-size:15px;border:0;border-radius:10px;background:var(--gold);color:#1b1330;font-weight:600;cursor:pointer;">Entrar</button>
+  </div>
+</div>
+
+<!-- MODAL MINI PAGAMENTO -->
+<div class="modal-overlay" id="modal-pag">
+  <div class="modal-mini">
+    <div class="modal-handle"></div>
+    <div style="font-family:'Fraunces',serif;font-size:18px;font-weight:300;margin-bottom:4px;" id="modal-pag-titulo">Registrar pagamento</div>
+    <div style="font-size:12px;color:var(--ink-dim);margin-bottom:16px;" id="modal-pag-sub"></div>
+    <input type="hidden" id="pag-cliente-id">
+    <input type="hidden" id="pag-ev-id">
+    <div class="campo">
+      <label class="campo-label">Valor recebido agora (R$)</label>
+      <input class="campo-input" type="number" id="pag-valor" placeholder="Ex: 45" style="font-size:18px;">
+    </div>
+    <div id="pag-info" style="font-size:12px;color:var(--ink-dim);margin-bottom:12px;"></div>
+    <button class="btn-salvar" onclick="confirmarPagamento()">✓ Confirmar pagamento</button>
+    <button style="width:100%;padding:11px;background:transparent;border:none;color:var(--ink-dim);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;margin-top:4px;" onclick="fecharModal('modal-pag')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// CATÁLOGO DE KITS
+// ════════════════════════════════════════════════
+const KITS = [
+  {id:'kit_mini', nome:'Mini Festa — Simples', preco:45,
+   itens:['1 painel','3 bandejas','1 vaso de flor','2 displays do tema','Mini arco de balões'],
+   desc:'Mini festa enxuta. Ideal para decoração de mesa.'},
+  {id:'kit_mini_completo', nome:'Mini Festa — Completo', preco:60,
+   itens:['Mesinha branca','Escadinha de chão','1 painel','3 bandejas','1 vaso de flor','2 displays do tema','Bolo fake','Mini arco de balões'],
+   desc:'Mini festa completa com mesinha, escadinha e bolo fake.'},
+  {id:'kit_1p', nome:'1 Painel', preco:85,
+   itens:['3 cilindros c/ capas','1 painel romano','Escadinha de mesa','Bandejas (5)','Vasos de flores'],
+   desc:'Decoração com um painel central. Clássico e elegante.'},
+  {id:'kit_2p', nome:'2 Painéis (Completo)', preco:95,
+   itens:['3 cilindros c/ capas','1 painel redondo','1 painel romano','Escadinha','Bandejas (5)','Vasos de flores','Tapete'],
+   desc:'Kit completo com dois painéis. O mais popular.'},
+  {id:'kit_elegante', nome:'Elegante', preco:95,
+   itens:['Armário branco','2+ cilindros','Painéis personalizados','Flores exclusivas','Extras sob consulta'],
+   desc:'Para festas mais sofisticadas. Sob consulta.'},
+  {id:'kit_custom', nome:'Personalizado', preco:0,
+   itens:['Conforme briefing'],
+   desc:'Monte o kit conforme a necessidade da cliente.'},
+];
+
+const EXTRAS = [
+  {nome:'Personalização de tema', preco:'+R$30',desc:'Capa ou painel com nome/tema específico'},
+  {nome:'Entrega + recolhimento', preco:'R$5/km',desc:'Mínimo R$30 · R$2,50/km × ida e volta, já com levar e buscar · só em Nova Friburgo · valor por bairro no site'},
+  {nome:'Mini arco de balões', preco:'Consultar',desc:'Apenas para Mini festas'},
+];
+
+const TEMAS = [
+  'Bluey','Lucas Neto','Dinossauro','Capivara Mini','Ursinho Azul','Ursinho Pooh',
+  'Borboleta','Homem Aranha','Super Heróis','Hulk','Oh Baby','Chá de Bebê',
+  'Floral','Rosa Claro','Stitch','Unicórnio','Barbie','Minnie','Bobi Goods',
+  'Carmed','Fazendinha','Flamingo','Jardim Encantado','Personalizado',
+];
+
+// ════════════════════════════════════════════════
+// VOZ DA FERNANDA — scripts capturados
+// ════════════════════════════════════════════════
+const VOZ = [
+  {cat:'Abertura automática', titulo:'Mensagem de boas-vindas',
+   obs:'Enviada automaticamente quando a cliente entra em contato.',
+   template:`Oi! Aqui é a Fernanda, da Encantarys Festas. 😊
+Me conta o que você precisa que te ajudo!`},
+  {cat:'Abertura automática', titulo:'Fora do horário',
+   obs:'Segunda a sábado, 8h–20h.',
+   template:`Oi! Recebi sua mensagem.
+Estou fora do horário agora, mas te respondo assim que puder.
+Se preferir, dá uma olhada no nosso site: encantarys.com.br 😊`},
+  {cat:'Qualificação', titulo:'Pergunta inicial de tema',
+   obs:'Após saber que a cliente quer decoração.',
+   template:`Que bom! Me conta qual é o tema da festa? 🎉
+Vou verificar a disponibilidade e te ajudo a escolher o melhor combo!`},
+  {cat:'Qualificação', titulo:'Informar combos e preços (/preco)',
+   obs:'Enviar quando a cliente pergunta sobre preços.',
+   template:`Nossos combos são:
+
+✨ Mini Festa — R$60
+✨ 1 Painel — R$85
+✨ 2 Painéis (Completo) — R$95
+✨ Elegante — R$95
+
+Personalização de tema: +R$30 em qualquer combo.
+Entrega (só em Nova Friburgo): R$5 por km do Prado até o seu bairro, mínimo R$30, já com levar e buscar.`},
+  {cat:'Qualificação', titulo:'Temas disponíveis (/tema)',
+   obs:'Quando a cliente pergunta quais temas têm.',
+   template:`Temos vários temas no acervo!
+Bluey, Lucas Neto, Dinossauro, Capivara, Ursinho, Borboleta, Barbie, Stitch, Unicórnio, Carmed, Oh Baby, Fazendinha e muito mais.
+
+Me fala qual você quer que verifico a disponibilidade. 😊`},
+  {cat:'Fechamento', titulo:'Como reservar (/reserva)',
+   obs:'Quando a cliente demonstra interesse.',
+   template:`É só me confirmar o tema, a data e o combo escolhido.
+Reserve com pelo menos 1 semana de antecedência.
+Para garantir a data, a gente faz um contrato simples e o pagamento de 30% de entrada. 😊`},
+  {cat:'Fechamento', titulo:'Sem kit disponível na data',
+   obs:'Quando não tem disponibilidade.',
+   template:`Infelizmente para essa data não tenho mais kits disponíveis. 😕
+Mas fica de olho no nosso Instagram e site para saber das novidades!
+Agradeço muito o contato. 😊🙏🏽`},
+  {cat:'Pós-venda', titulo:'Avaliação no Google (T+1 dia)',
+   obs:'Enviar 1 dia após a festa.',
+   template:`Oi, [NOME]! Esperamos que a festinha tenha sido tudo de mais especial! 🥳
+Se tiver alguma fotinha da montagem, adoraria ver.
+E se quiser nos ajudar, deixa uma avaliação rápida aqui:
+👉 https://g.page/r/Ca7Vqyn8YZFdEBM/review`},
+  {cat:'Pós-venda', titulo:'Indicação (T+3 meses)',
+   obs:'Enviar ~90 dias após a festa.',
+   template:`Oi, [NOME]! Três meses voaram desde a festinha, né? 🎈
+Se conhecer alguma amiga ou familiar planejando um aniversário, nos indica!
+Tenho um Guia de Montagem especial para te enviar de presente por cada indicação que fechar. 😊`},
+  {cat:'Pós-venda', titulo:'Renovação (T+11 meses)',
+   obs:'Enviar ~330 dias após a festa — para o próximo aniversário.',
+   template:`Oi, [NOME]! Mal acredito que o próximo aniversário já se aproxima! 🎂
+Nossa agenda fecha bem rápido, então queria te dar prioridade de escolha de tema.
+Quando quiser bater um papo sobre a festinha deste ano, me chama! 😊✨`},
+  {cat:'Tom de voz', titulo:'Expressões características da Fernanda',
+   obs:'Padrões observados nas conversas com clientes.',
+   template:`• "Tudo bem? 😊" — abertura calorosa
+• "Que lindo!" / "Que nome lindo!" — reação a temas e nomes
+• "Prazer, me chamo Fernanda 🤭" — apresentação descontraída
+• "Perdão a demora" — quando demora a responder
+• "Fica à vontade" — ao dar espaço para decidir
+• "Deus abençoe!" / "graças a Deus" — religiosidade natural
+• "Pode sim" / "Pode" — confirmação direta e positiva
+• "Tá ótimo!" / "Tá certo!" — confirmação entusiasmada
+• "Obrigada o contato! 😊🙏🏽" — encerramento`},
+  {cat:'IA futura', titulo:'Instruções para o modelo de IA',
+   obs:'Resumo do comportamento esperado para quando a IA for treinada.',
+   template:`Você é a Fernanda, da Encantarys Festas (Nova Friburgo, RJ).
+Negócio: aluguel de kits de decoração "pegue e monte" para festas.
+
+Personalidade:
+- Calorosa, atenciosa, informal mas profissional
+- Usa emojis com moderação (😊🎉✨🙏🏽)
+- Religiosa (pode usar "graças a Deus", "Deus abençoe")
+- Paciente e nunca pressiona
+- Quando não tem disponibilidade, não deixa a cliente sem saída
+
+Regras de atendimento:
+1. Sempre confirmar o tema e a data antes de discutir preço
+2. Mencionar o contrato de 30% de entrada ao fechar
+3. Nunca vender itens individuais (apenas kits completos)
+4. Se não tiver o que a cliente quer, sugerir alternativas
+5. Horário: seg a sáb 8h–20h
+
+Preços: Mini R$60 | 1 Painel R$85 | 2 Painéis R$95 | Elegante R$95
+Extra: +R$30 tema personalizado | entrega R$5/km do Prado, mín. R$30, levar e buscar, só em Nova Friburgo`},
+];
+
+// ════════════════════════════════════════════════
+// ESTADO DA APLICAÇÃO
+// ════════════════════════════════════════════════
+let db = {clientes:[]};
+let clienteAtivoId = null;
+let filtroAtivo = 'todos';
+let statusEvModal = 'Prospect';
+let kitEvModal = '';
+
+const API = 'https://script.google.com/macros/s/AKfycbwUeHNvsk459zzgkiXCPsdDlv3nANWIqbPItB1q5zStEMHKGd8P3sb-AmQaeLiJLXt1DQ/exec';
+
+// ════════════════════════════════════════════════
+// CHAVE DE ACESSO — 10/09/2026
+// Até hoje esta URL devolvia a base inteira de clientes para qualquer requisição,
+// e o endereço dela está no código-fonte desta página. Agora toda chamada leva ?k=.
+// A chave vive só no navegador de quem já entrou; ela NUNCA é escrita neste arquivo.
+// ════════════════════════════════════════════════
+const CHAVE_STORE = 'enc_crm_k';
+function chave(){ try { return localStorage.getItem(CHAVE_STORE) || ''; } catch(e){ return ''; } }
+function comChave(qs){
+  // sempre query string, inclusive no POST: o Apps Script lê e.parameter nos dois métodos
+  return API + '?' + (qs ? qs + '&' : '') + 'k=' + encodeURIComponent(chave());
+}
+function semChave(data){
+  // o portão responde 200 com este corpo. Sem esta checagem o fluxo cairia no ramo
+  // "planilha vazia" e gravaria um db vazio por cima do cache local.
+  return !!data && data.status === 'error' && String(data.message||'').indexOf('Not found') === 0;
+}
+function pedirChave(motivo){
+  const ov = document.getElementById('destrava-overlay');
+  const msg = document.getElementById('destrava-msg');
+  const inp = document.getElementById('destrava-input');
+  const car = document.getElementById('loading-overlay');
+  if(car) car.style.display = 'none';
+  if(msg && motivo) msg.textContent = motivo;
+  if(ov) ov.style.display = 'flex';
+  if(inp){ inp.value = ''; setTimeout(()=>inp.focus(), 60); }
+}
+function destravar(){
+  const inp = document.getElementById('destrava-input');
+  const v = (inp && inp.value || '').trim();
+  if(!v){ pedirChave('Digite a chave para continuar.'); return; }
+  try { localStorage.setItem(CHAVE_STORE, v); } catch(e){}
+  const ov = document.getElementById('destrava-overlay');
+  if(ov) ov.style.display = 'none';
+  carregar();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const b = document.getElementById('destrava-btn');
+  const i = document.getElementById('destrava-input');
+  if(b) b.addEventListener('click', destravar);
+  if(i) i.addEventListener('keydown', ev => { if(ev.key === 'Enter') destravar(); });
+});
+
+function carregar(){
+  if(!chave()){ pedirChave(); return; }
+  const el = document.getElementById('loading-overlay');
+  if(el) el.style.display = 'flex';
+  fetch(comChave('action=listarTodos'))
+    .then(r => r.json())
+    .then(data => {
+      if(semChave(data)){
+        try { localStorage.removeItem(CHAVE_STORE); } catch(e){}
+        pedirChave('Chave não aceita. Confira e digite de novo.');
+        return;                       // ⛔ não passa por _posCarregar: o cache local fica intacto
+      }
+      if(data.status === 'success' && data.clientes && data.clientes.length > 0){
+        db = { clientes: data.clientes };
+        // garante que cada cliente tem array de eventos
+        db.clientes.forEach(c => { if(!c.eventos) c.eventos = []; });
+      } else {
+        // planilha vazia: começa do zero
+        db = { clientes: [] };
+      }
+      _posCarregar();
+    })
+    .catch(() => {
+      // sem internet: tenta localStorage como fallback
+      const raw = localStorage.getItem('enc_crm_v2');
+      if(raw){ try{ db = JSON.parse(raw); } catch(e){ db = {clientes:[]}; } }
+      toast('⚠️ Offline — exibindo dados locais', 'err');
+      _posCarregar();
+    });
+}
+
+function _posCarregar(){
+  const el = document.getElementById('loading-overlay');
+  if(el) el.style.display = 'none';
+  localStorage.setItem('enc_crm_v2', JSON.stringify(db)); // cache local
+  renderDashboard();
+  renderClientes();
+  document.getElementById('badge-clientes').textContent = db.clientes.length;
+}
+
+function salvarDb(){
+  // 1. salva local imediatamente (UI não trava)
+  localStorage.setItem('enc_crm_v2', JSON.stringify(db));
+  // 2. sincroniza com a planilha em background
+  db.clientes.forEach(c => {
+    // salva cliente
+    fetch(comChave(), {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'salvarCliente',
+        id: c.id,
+        nome: c.nome,
+        fone: c.fone || '',
+        tags: c.tags || [],
+        notas: c.notas || '',
+        criado: c.criado || ''
+      })
+    }).catch(() => {});
+    // salva cada evento
+    (c.eventos || []).forEach(ev => {
+      fetch(comChave(), {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'salvarEvento',
+          id: ev.id,
+          clienteId: c.id,
+          clienteNome: c.nome,
+          fone: c.fone || '',
+          data: ev.data || '',
+          hora: ev.hora || '',
+          endereco: ev.endereco || '',
+          tipo: ev.tipo || '',
+          crianca: ev.crianca || '',
+          tema: ev.tema || '',
+          kit: ev.kit || '',
+          custom: ev.custom || false,
+          entrega: ev.entrega || false,
+          frete: ev.frete || 0,
+          total: ev.total || 0,
+          pago: ev.pago || 0,
+          status: ev.status || 'Prospect',
+          notas: ev.notas || ''
+        })
+      }).catch(() => {});
+    });
+  });
+}
+function uid(){return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);}
+
+// ════════════════════════════════════════════════
+// HELPERS DE DATA
+// ════════════════════════════════════════════════
+function hoje(){ return new Date().toISOString().split('T')[0]; }
+function fmtData(d){
+  if(!d) return '—';
+  const [y,m,dd] = d.split('-');
+  const meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return `${parseInt(dd)} ${meses[parseInt(m)-1]} ${y}`;
+}
+function diasAte(d){
+  if(!d) return null;
+  const diff = (new Date(d+'T00:00:00') - new Date(hoje()+'T00:00:00')) / 86400000;
+  return Math.round(diff);
+}
+function iniciais(nome){
+  if(!nome) return '?';
+  const p = nome.trim().split(' ');
+  return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();
+}
+
+// ════════════════════════════════════════════════
+// NAVEGAÇÃO
+// ════════════════════════════════════════════════
+function irPagina(id, btn){
+  document.querySelectorAll('.pagina').forEach(p=>p.classList.remove('ativa'));
+  document.getElementById('pg-'+id).classList.add('ativa');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('ativo'));
+  if(btn) btn.classList.add('ativo');
+  if(id==='dashboard') renderDashboard();
+  if(id==='clientes') renderClientes();
+  if(id==='catalogo') renderCatalogo();
+  if(id==='voz') renderVoz();
+}
+
+// ════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════
+function renderDashboard(){
+  const hj = hoje();
+  const emBreve = [];
+  let receitaMes = 0, pendenteMes = 0;
+  const mesAtual = hj.slice(0,7);
+  db.clientes.forEach(c=>{
+    c.eventos.forEach(ev=>{
+      const d = diasAte(ev.data);
+      if(d!==null && d>=0 && d<=14 && ['Fechado','Prospect'].includes(ev.status)){
+        emBreve.push({...ev, clienteNome:c.nome, clienteId:c.id});
+      }
+      if(ev.data && ev.data.startsWith(mesAtual)){
+        receitaMes += parseFloat(ev.pago)||0;
+        pendenteMes += (parseFloat(ev.total)||0) - (parseFloat(ev.pago)||0);
+      }
+    });
+  });
+  emBreve.sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+
+  const totalCl = db.clientes.length;
+  const evFuturos = db.clientes.reduce((s,c)=>s+c.eventos.filter(e=>diasAte(e.data)>=0&&['Fechado','Prospect'].includes(e.status)).length,0);
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card gold"><div class="stat-label">Clientes</div><div class="stat-valor">${totalCl}</div><div class="stat-sub">cadastrados</div></div>
+    <div class="stat-card"><div class="stat-label">Eventos futuros</div><div class="stat-valor">${evFuturos}</div><div class="stat-sub">agendados</div></div>
+    <div class="stat-card ok"><div class="stat-label">Pago este mês</div><div class="stat-valor">R$${receitaMes.toFixed(0)}</div><div class="stat-sub">${mesAtual.slice(5)}/2026</div></div>
+    <div class="stat-card"><div class="stat-label">Pendente mês</div><div class="stat-valor" style="${pendenteMes>0?'color:var(--err)':''}">R$${Math.max(0,pendenteMes).toFixed(0)}</div><div class="stat-sub">a receber</div></div>
+  `;
+
+  const elProximos = document.getElementById('proximos-eventos');
+  if(!emBreve.length){
+    elProximos.innerHTML = '<div class="empty"><div class="empty-icon">🎉</div><div class="empty-txt">Nenhum evento nos próximos 14 dias</div></div>';
+  } else {
+    elProximos.innerHTML = emBreve.map(ev=>evCardHtml(ev, ev.clienteNome, ev.clienteId)).join('');
+  }
+
+  // alertas de pagamento
+  const pendentes = [];
+  db.clientes.forEach(c=>{
+    c.eventos.forEach(ev=>{
+      const pend = (parseFloat(ev.total)||0) - (parseFloat(ev.pago)||0);
+      if(pend>0 && ['Fechado','Realizado'].includes(ev.status)){
+        pendentes.push({...ev, clienteNome:c.nome, clienteId:c.id, pendente:pend});
+      }
+    });
+  });
+  const elAl = document.getElementById('alertas-pag');
+  if(!pendentes.length){
+    elAl.innerHTML = '<p style="font-size:12px;color:var(--ink-dim);padding:8px 0;">✓ Nenhum pagamento pendente</p>';
+  } else {
+    elAl.innerHTML = pendentes.map(ev=>`
+      <div class="ev-card" onclick="abrirPerfil('${ev.clienteId}')">
+        <div class="ev-card-topo">
+          <div><div class="ev-data">${ev.data?ev.data.split('-')[2]:'—'}</div><div class="ev-mes">${ev.data?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][parseInt(ev.data.split('-')[1])-1]:'—'}</div></div>
+          <div class="ev-info"><div class="ev-nome">${ev.clienteNome}</div><div class="ev-tema">${ev.tema||ev.tipo||'—'}</div></div>
+          <div class="ev-valor pendente">−R$${ev.pendente.toFixed(0)}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function evCardHtml(ev, nomeCliente, clienteId){
+  const d = diasAte(ev.data);
+  const diasTxt = d===0?'hoje':d===1?'amanhã':`${d}d`;
+  const kitObj = KITS.find(k=>k.id===ev.kit);
+  const statusCls = 'badge-status-'+(ev.status||'prospect').toLowerCase().replace(' ','-');
+  const pend = (parseFloat(ev.total)||0)-(parseFloat(ev.pago)||0);
+  const jaRealizado = ev.status==='Realizado';
+  return `<div class="ev-card ${d<=3?'urgente':''}" style="cursor:default;">
+    <div class="ev-card-topo" onclick="abrirPerfil('${clienteId}')" style="cursor:pointer;">
+      <div><div class="ev-data">${ev.data?ev.data.split('-')[2]:'—'}</div><div class="ev-mes">${ev.data?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][parseInt(ev.data.split('-')[1])-1]:'—'}</div></div>
+      <div class="ev-info">
+        <div class="ev-nome">${nomeCliente}${ev.crianca?' · '+ev.crianca:''}</div>
+        <div class="ev-tema">${ev.tema||ev.tipo||'—'}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div class="ev-dias">${ev.data?diasTxt:''}</div>
+        ${ev.total?`<div class="ev-valor ${pend>0?'pendente':''}">R$${ev.total}</div>`:''}
+      </div>
+    </div>
+    <div class="ev-rodape">
+      <span class="badge ${statusCls}">${ev.status||'Prospect'}</span>
+      ${kitObj?`<span class="badge badge-kit">${kitObj.nome}</span>`:''}
+      ${pend>0&&ev.total?`<span class="badge" style="background:var(--err-bg);color:var(--err);">Pendente R$${pend.toFixed(0)}</span>`:''}
+    </div>
+    ${!jaRealizado?`<div class="qa-row" onclick="event.stopPropagation()">
+      <button class="qa-btn qa-ok" onclick="qaRealizado('${clienteId}','${ev.id}')">✅ Realizado</button>
+      <button class="qa-btn qa-pag" onclick="qaPagamento('${clienteId}','${ev.id}','${pend.toFixed(0)}')">💰 Registrar pagamento</button>
+      <button class="qa-btn qa-edit" onclick="abrirPerfil('${clienteId}')">✏️</button>
+    </div>`:''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════
+// LISTA DE CLIENTES
+// ════════════════════════════════════════════════
+function setFiltro(f, btn){
+  filtroAtivo = f;
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('ativo'));
+  if(btn) btn.classList.add('ativo');
+  renderClientes();
+}
+
+function filtrarClientes(){ renderClientes(); }
+
+function renderClientes(){
+  const busca = (document.getElementById('search-input')?.value||'').toLowerCase().trim();
+  let lista = [...db.clientes];
+
+  if(busca){
+    lista = lista.filter(c=>
+      c.nome.toLowerCase().includes(busca)||
+      (c.fone||'').includes(busca)||
+      c.eventos.some(ev=>(ev.tema||'').toLowerCase().includes(busca))
+    );
+  }
+
+  if(filtroAtivo==='futuros'){
+    lista = lista.filter(c=>c.eventos.some(ev=>{const d=diasAte(ev.data);return d!==null&&d>=0&&['Fechado','Prospect'].includes(ev.status);}));
+  } else if(filtroAtivo==='prospects'){
+    lista = lista.filter(c=>c.eventos.some(ev=>ev.status==='Prospect'));
+  } else if(filtroAtivo==='repeat'){
+    lista = lista.filter(c=>c.tags&&c.tags.includes('Repeat'));
+  } else if(filtroAtivo==='vip'){
+    lista = lista.filter(c=>c.tags&&c.tags.includes('VIP'));
+  }
+
+  lista.sort((a,b)=>a.nome.localeCompare(b.nome));
+  document.getElementById('badge-clientes').textContent = db.clientes.length;
+
+  const el = document.getElementById('lista-clientes');
+  if(!lista.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">🌸</div><div class="empty-txt">Nenhuma cliente encontrada</div></div>';
+    return;
+  }
+  el.innerHTML = lista.map(c=>{
+    const proxEv = c.eventos.filter(ev=>diasAte(ev.data)>=0&&['Fechado','Prospect'].includes(ev.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''))[0];
+    const ultimoEv = c.eventos.filter(ev=>ev.status==='Realizado').sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0];
+    const qtd = c.eventos.length;
+    const badges = (c.tags||[]).map(t=>t==='VIP'?`<span class="badge badge-vip">👑 VIP</span>`:t==='Repeat'?`<span class="badge badge-repeat">🔄 Repeat</span>`:'').join('');
+    let meta = '';
+    if(proxEv){
+      const d=diasAte(proxEv.data);
+      meta=`📅 ${proxEv.tema||proxEv.tipo||'—'} · ${d===0?'hoje':d===1?'amanhã':d+'d'}`;
+    } else if(ultimoEv){
+      meta=`✓ Último: ${fmtData(ultimoEv.data).slice(0,-5)}`;
+    }
+    return `<div class="cl-card" onclick="abrirPerfil('${c.id}')">
+      <div class="cl-avatar">${iniciais(c.nome)}</div>
+      <div class="cl-info">
+        <div class="cl-nome">${c.nome}</div>
+        <div class="cl-meta">${c.fone?'📱 '+c.fone+' · ':''}${qtd} evento${qtd!==1?'s':''}</div>
+        ${meta?`<div class="cl-meta" style="color:var(--ink-soft);">${meta}</div>`:''}
+      </div>
+      <div class="cl-badges">${badges}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+// PERFIL DO CLIENTE
+// ════════════════════════════════════════════════
+function abrirPerfil(id){
+  const c = db.clientes.find(x=>x.id===id);
+  if(!c) return;
+  clienteAtivoId = id;
+  document.getElementById('perfil-nome-topo').textContent = c.nome;
+  document.getElementById('perfil-avatar').textContent = iniciais(c.nome);
+  document.getElementById('perfil-nome-h').textContent = c.nome;
+  document.getElementById('perfil-fone-h').textContent = c.fone?'📱 '+c.fone:'Sem telefone cadastrado';
+
+  const tagsEl = document.getElementById('perfil-tags-row');
+  const temRealizado = c.eventos.some(e=>e.status==='Realizado');
+  const evValidos = c.eventos.filter(e=>!['Arquivado','Cancelado'].includes(e.status));
+  const isRepeat = evValidos.length > 1;
+  const badges = [];
+  if(temRealizado) badges.push(`<span class="badge badge-cliente">✓ Cliente</span>`);
+  if(c.tags?.includes('VIP')) badges.push(`<span class="badge badge-vip">👑 VIP</span>`);
+  if(isRepeat) badges.push(`<span class="badge badge-repeat">🔄 ${evValidos.length} eventos</span>`);
+  badges.push(`<span style="font-size:10px;color:var(--ink-dim);">${c.eventos.length} evento${c.eventos.length!==1?'s':''} total</span>`);
+  tagsEl.innerHTML = badges.join('');
+
+  const notasEl = document.getElementById('perfil-notas-h');
+  if(c.notas){notasEl.textContent=c.notas;notasEl.style.display='block';}
+  else notasEl.style.display='none';
+
+  renderTimeline(c);
+  document.getElementById('perfil-overlay').classList.add('aberto');
+  document.getElementById('perfil-overlay').scrollTop=0;
+}
+
+function fecharPerfil(){
+  document.getElementById('perfil-overlay').classList.remove('aberto');
+  clienteAtivoId = null;
+}
+
+function renderTimeline(c){
+  const evs = [...c.eventos].sort((a,b)=>(b.data||'0000').localeCompare(a.data||'0000'));
+  const el = document.getElementById('timeline-body');
+  if(!evs.length){
+    el.innerHTML='<div class="empty" style="padding:20px 0;"><div class="empty-txt">Nenhum evento ainda</div><div class="empty-sub">Toque em "+ Novo evento" para adicionar</div></div>';
+    return;
+  }
+  el.innerHTML = evs.map((ev,i)=>{
+    const kitObj = KITS.find(k=>k.id===ev.kit);
+    const statusCls = 'badge-status-'+(ev.status||'prospect').toLowerCase().replace(/\s/,'-');
+    const pend = (parseFloat(ev.total)||0)-(parseFloat(ev.pago)||0);
+    const d = diasAte(ev.data);
+    const isFuturo = d!==null && d>=0 && !['Realizado','Arquivado','Cancelado'].includes(ev.status);
+    const dotColor = ev.status==='Realizado'?'var(--ok)':ev.status==='Fechado'||ev.status==='Retorno'?'var(--info)':ev.status==='Arquivado'||ev.status==='Cancelado'?'var(--ink-dim)':'var(--warn)';
+    return `<div class="timeline-item">
+      <div class="timeline-dot" style="background:${dotColor};${isFuturo?'width:13px;height:13px;left:2px;':''}"></div>
+      ${i<evs.length-1?'<div class="timeline-line"></div>':''}
+      <div class="ev-card ${isFuturo?'futuro':'passado'}" style="margin-bottom:0;" onclick="editarEvento('${c.id}','${ev.id}')">
+        <div class="ev-card-topo">
+          <div><div class="ev-data" style="${isFuturo?'font-size:26px;color:var(--ink);':'font-size:20px;'}">${ev.data?ev.data.split('-')[2]:'—'}</div><div class="ev-mes">${ev.data?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][parseInt(ev.data.split('-')[1])-1]:'—'}</div></div>
+          <div class="ev-info">
+            <div class="ev-nome" style="${isFuturo?'font-size:15px;':'font-size:13px;color:var(--ink-soft);'}">${ev.tipo||'Evento'}${ev.crianca?' · '+ev.crianca:''}</div>
+            <div class="ev-tema">${ev.tema||'—'}</div>
+          </div>
+          ${isFuturo&&d<=7?`<div style="font-size:11px;color:var(--gold);font-weight:600;flex-shrink:0;">${d===0?'HOJE':d===1?'AMANHÃ':d+'d'}</div>`:''}
+        </div>
+        <div class="ev-rodape">
+          <span class="badge ${statusCls}">${ev.status}</span>
+          ${kitObj?`<span class="badge badge-kit">${kitObj.nome}</span>`:''}
+          ${ev.total?`<span style="font-size:11px;color:var(--ink-dim);">R$${ev.pago||0}/${ev.total}</span>`:''}
+          ${pend>0&&ev.total?`<span class="badge" style="background:var(--err-bg);color:var(--err);">-R$${pend.toFixed(0)}</span>`:''}
+          ${ev.entrega?`<span class="badge" style="background:rgba(26,23,20,.06);color:var(--ink-soft);">🚗 ${ev.endereco||'Entrega'}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function novoEventoClienteAtual(){
+  if(!clienteAtivoId) return;
+  const c = db.clientes.find(x=>x.id===clienteAtivoId);
+  const temRealizado = c?.eventos.some(e=>e.status==='Realizado');
+  if(temRealizado) statusEvModal = 'Retorno'; else statusEvModal = 'Prospect';
+  abrirModalEvento(clienteAtivoId, null);
+}
+
+// ════════════════════════════════════════════════
+// MODAL EVENTO
+// ════════════════════════════════════════════════
+function abrirModalEvento(clienteId, eventoId){
+  const c = db.clientes.find(x=>x.id===clienteId);
+  const ev = eventoId ? c?.eventos.find(e=>e.id===eventoId) : null;
+
+  document.getElementById('ev-cliente-id').value = clienteId;
+  document.getElementById('ev-id').value = eventoId||'';
+  document.getElementById('modal-ev-titulo').textContent = ev?'Editar evento':'Novo evento';
+  document.getElementById('btn-excluir-ev').style.display = ev?'block':'none';
+
+  // Reset
+  document.getElementById('ev-data').value = ev?.data||hoje();
+  document.getElementById('ev-hora').value = ev?.hora||'';
+  document.getElementById('ev-tipo').value = ev?.tipo||'Aniversário Infantil';
+  document.getElementById('ev-crianca').value = ev?.crianca||'';
+  document.getElementById('ev-tema').value = ev?.tema||'';
+  document.getElementById('ev-total').value = ev?.total||'';
+  document.getElementById('ev-pago').value = ev?.pago||'';
+  document.getElementById('ev-notas').value = ev?.notas||'';
+  document.getElementById('ev-frete').value = ev?.frete||'';
+  document.getElementById('ev-km').value = ev?.km||'';
+  document.getElementById('ev-endereco').value = ev?.endereco||'';
+  document.getElementById('total-breakdown').style.display='none';
+  setTimeout(atualizarMaps, 50);
+
+  kitEvModal = ev?.kit||'';
+  renderKitOpts();
+
+  // toggles
+  const setToggle = (id, val) => {
+    document.getElementById(id).value = String(val);
+    document.getElementById('toggle-'+id.replace('ev-','')).classList.toggle('ativo',!!val);
+  };
+  setToggle('ev-custom', ev?.custom||false);
+  setToggle('ev-entrega', ev?.entrega||false);
+  document.getElementById('campo-frete').style.display = ev?.entrega?'block':'none';
+
+  statusEvModal = ev?.status||'Prospect';
+  renderStatusOpts();
+  calcPendente();
+
+  abrirModal('modal-ev');
+}
+
+function editarEvento(clienteId, eventoId){
+  abrirModalEvento(clienteId, eventoId);
+}
+
+function renderKitOpts(){
+  document.getElementById('kit-opts-modal').innerHTML = KITS.filter(k=>k.id!=='kit_custom').map(k=>`
+    <div class="kit-opt ${kitEvModal===k.id?'ativo':''}" onclick="selecionarKit('${k.id}')">
+      <span class="kit-opt-nome">${k.nome}</span>
+      <span class="kit-opt-preco">${k.preco?'R$'+k.preco:'—'}</span>
+    </div>`).join('');
+}
+
+function selecionarKit(id){
+  kitEvModal = kitEvModal===id?'':id;
+  renderKitOpts();
+  calcTotal();
+}
+
+function calcFrete(){
+  const km = parseFloat(document.getElementById('ev-km').value)||0;
+  if(km>0){
+    // 18/10/2026: R$5 por km do Prado (R$2,50 × ida e volta), levar e buscar, mínimo R$30 — mesma regra do site
+    const bruto = Math.round(km*5), frete = Math.max(30, bruto);
+    document.getElementById('ev-frete').value = frete;
+    document.getElementById('frete-info').textContent = bruto < 30
+      ? `${km}km × R$5 = R$${bruto} → mínimo R$30 (levar e buscar)`
+      : `${km}km × R$5 = R$${frete} (levar e buscar)`;
+  }
+  calcTotal();
+}
+
+function calcTotal(){
+  const k = KITS.find(x=>x.id===kitEvModal);
+  const base = k?.preco||0;
+  const custom = document.getElementById('ev-custom').value==='true';
+  const frete = parseFloat(document.getElementById('ev-frete').value)||0;
+  const total = (k?k.preco:parseFloat(document.getElementById('ev-total').value)||0) + (custom?30:0) + frete;
+  if(k) document.getElementById('ev-total').value = total;
+  // breakdown
+  const bd = document.getElementById('total-breakdown');
+  if(k||frete){
+    const parts = [];
+    if(k) parts.push(`Kit: R$${k.preco}`);
+    if(custom) parts.push(`Personalização: +R$30`);
+    if(frete) parts.push(`Frete: +R$${frete}`);
+    bd.innerHTML = parts.join(' &nbsp;+&nbsp; ') + ` &nbsp;=&nbsp; <strong>R$${k?total:(parseFloat(document.getElementById('ev-total').value)||0)}</strong>`;
+    bd.style.display='block';
+  } else { bd.style.display='none'; }
+  calcPendente();
+}
+
+function calcPendente(){
+  const total = parseFloat(document.getElementById('ev-total').value)||0;
+  const pago = parseFloat(document.getElementById('ev-pago').value)||0;
+  const el = document.getElementById('pendente-label');
+  if(total>0&&pago<total) el.textContent=`Pendente: R$${(total-pago).toFixed(2)}`;
+  else if(total>0&&pago>=total) el.textContent='✓ Pago integralmente';
+  else el.textContent='';
+}
+
+function renderStatusOpts(){
+  const map = {'Prospect':'prospect','Retorno':'retorno','Fechado':'fechado','Realizado':'realizado','Arquivado':'arquivado','Cancelado':'cancelado'};
+  document.querySelectorAll('#status-opts-ev .status-opt').forEach(el=>{
+    const txt = el.textContent.trim();
+    const s = Object.keys(map).find(k=>txt.includes(k))||'';
+    el.className = 'status-opt' + (s===statusEvModal?' ativo-'+map[s]:'');
+  });
+}
+
+function setStatusEv(s, el){
+  statusEvModal = s;
+  renderStatusOpts();
+}
+
+function toggleFrete(){
+  const on = document.getElementById('ev-entrega').value==='true';
+  document.getElementById('campo-frete').style.display = on?'block':'none';
+  if(!on){ document.getElementById('ev-frete').value=''; document.getElementById('ev-km').value=''; document.getElementById('frete-info').textContent='Informe só a distância de ida (Prado → local). O valor já cobre levar e buscar.'; }
+  calcTotal();
+}
+
+function atualizarMaps(){
+  const end = document.getElementById('ev-endereco').value.trim();
+  const el = document.getElementById('maps-actions');
+  if(!end){ el.style.display='none'; return; }
+  const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(end + ', Nova Friburgo, RJ');
+  document.getElementById('maps-link').href = url;
+  document.getElementById('maps-link').dataset.url = url;
+  el.style.display = 'flex';
+}
+
+function copiarLinkMaps(){
+  const url = document.getElementById('maps-link')?.dataset.url||'';
+  if(!url){toast('Digite o endereço primeiro','err');return;}
+  navigator.clipboard.writeText(url).then(()=>toast('✓ Link do Maps copiado!','ok')).catch(()=>toast('Selecione e copie manualmente'));
+}
+
+// ════════════════════════════════════════════════
+// CONTRATO — nasce do próprio cadastro
+// ────────────────────────────────────────────────
+// Por que existe: algumas festas ficavam sem contrato, e o que custa caro é
+// digitar a lista de itens toda vez.
+// Aqui a lista sai do kit, e o contrato vira um clique DEPOIS do cadastro.
+//
+// ⛔ LISTA DE PERMISSÃO. Só entra no texto campo medido como seguro.
+//    NUNCA entram `notas` (é onde mora checklist interno e endereço de casa)
+//    nem `crianca` (vazio ou errado na maioria das fichas).
+// ════════════════════════════════════════════════
+const END_ENCANTARYS = 'Rua Waldemar Belém Porciano 223 - Prado/Nova Friburgo';
+
+function _dataBR(iso){
+  const p = String(iso||'').split('-');
+  return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : String(iso||'');
+}
+function _brl(v){ return 'R$ ' + (Number(v)||0).toFixed(2).replace('.',','); }
+function _maisDias(iso, n){
+  const d = new Date(String(iso)+'T12:00:00');
+  if(isNaN(d.getTime())) return '';
+  d.setDate(d.getDate()+n);
+  return _dataBR(d.toISOString().slice(0,10));
+}
+function _horaBR(h){
+  const p = String(h||'').split(':');
+  if(p.length<2) return '';
+  return p[1]==='00' ? p[0]+'h' : p[0]+'h'+p[1];
+}
+
+function montarContrato(){
+  const c = db.clientes.find(x=>x.id===document.getElementById('ev-cliente-id').value);
+  const data    = document.getElementById('ev-data').value;
+  const hora    = document.getElementById('ev-hora').value;
+  const tema    = document.getElementById('ev-tema').value.trim();
+  const end     = document.getElementById('ev-endereco').value.trim();
+  const entrega = document.getElementById('ev-entrega').value==='true';
+  const custom  = document.getElementById('ev-custom').value==='true';
+  const frete   = parseFloat(document.getElementById('ev-frete').value)||0;
+  const total   = parseFloat(document.getElementById('ev-total').value)||0;
+  const pago    = parseFloat(document.getElementById('ev-pago').value)||0;
+  const k       = KITS.find(x=>x.id===kitEvModal);
+
+  // Contrato pela metade é pior que contrato nenhum: some com o que falta.
+  const falta = [];
+  if(!c || !c.nome) falta.push('nome da cliente');
+  if(!c || !c.fone) falta.push('WhatsApp');
+  if(!data) falta.push('data da festa');
+  if(!k)    falta.push('kit');
+  if(!total) falta.push('total');
+  if(entrega && !end) falta.push('endereço de entrega');
+  if(falta.length) return {erro:'Falta preencher: ' + falta.join(', ')};
+
+  const L = [];
+  L.push('Esse trato abaixo é uma pequena formalidade pra gente se organizar e garantir a qualidade do serviço. 😊');
+  L.push('');
+  L.push('Contrato de Locação - Serviço de Pegue e Monte Encantarys - Fernanda/Guilherme - ' + END_ENCANTARYS);
+  L.push('');
+  L.push('Detalhes do Cliente');
+  L.push('Nome: ' + c.nome);
+  L.push('Telefone: ' + c.fone);
+  L.push('Endereço: ' + (end || '(retirada aqui na Encantarys)'));
+  L.push('');
+  L.push('Descrição do Serviço:');
+  L.push('Estamos alugando os seguintes itens para o serviço de "pegue e monte" Encantarys ' + k.nome + ':');
+  L.push('');
+  (k.itens||[]).forEach(i => L.push('[ ] ' + i));
+  if(custom) L.push('[ ] Personalização no tema' + (tema ? ' ' + tema : ''));
+  L.push('');
+  L.push('Data da festa: ' + _dataBR(data));
+  if(hora) L.push('Horário da festa: ' + _horaBR(hora));
+  L.push(entrega ? 'Entrega e recolhimento por nossa conta, no endereço acima.'
+                 : 'Retirada e devolução aqui na Encantarys.');
+  L.push('Data de Devolução: até dia ' + _maisDias(data, 2));
+  L.push('');
+  L.push('Valores:');
+  const soma = (Number(k.preco)||0) + (custom?30:0) + frete;
+  if(total >= soma && soma > 0){
+    L.push(_brl(k.preco) + ' - ' + k.nome);
+    if(custom) L.push(_brl(30) + ' - Personalização de tema');
+    if(frete)  L.push(_brl(frete) + ' - Frete ida e volta');
+    if(total > soma) L.push(_brl(total - soma) + ' - Outros itens combinados');
+  }
+  L.push('Total: ' + _brl(total));
+  const saldo = total - pago;
+  if(pago <= 0){
+    L.push('Entrada pra reservar a data (30%): ' + _brl(total*0.3));
+    L.push('O restante fica pra ' + (entrega?'entrega':'retirada') + '.');
+  } else if(saldo > 0){
+    L.push('Entrada já paga: ' + _brl(pago));
+    L.push('Saldo: ' + _brl(saldo) + ', até a ' + (entrega?'entrega':'retirada') + '.');
+  } else {
+    L.push('Pagamento quitado. Obrigada! 🩷');
+  }
+  L.push('');
+  L.push('Sobre as fotos: eu gosto muito de publicar as decorações prontas nas redes da Encantarys.');
+  L.push('Se aparecer alguém na foto, eu só publico com a sua autorização. E se preferir que eu não publique nada, é só me avisar. 🩷');
+  L.push('');
+  L.push('É só me confirmar por aqui que está tudo certo. 😊');
+  return {texto: L.join('\n')};
+}
+
+function copiarContrato(){
+  const r = montarContrato();
+  if(r.erro){ toast(r.erro,'err'); return; }
+  navigator.clipboard.writeText(r.texto)
+    .then(()=>toast('✓ Contrato copiado! Cola no WhatsApp dela.','ok'))
+    .catch(()=>toast('Não consegui copiar. Tenta de novo.','err'));
+}
+
+function copiarEndereco(){
+  const end = document.getElementById('ev-endereco').value.trim();
+  if(!end){toast('Endereço vazio','err');return;}
+  navigator.clipboard.writeText(end).then(()=>toast('✓ Endereço copiado!','ok')).catch(()=>toast('Selecione e copie manualmente'));
+}
+
+function toggleCampo(toggleId, inputId){
+  const inp = document.getElementById(inputId);
+  const on = inp.value !== 'true';
+  inp.value = String(on);
+  document.getElementById(toggleId).classList.toggle('ativo', on);
+  calcTotal();
+}
+
+function salvarEvento(){
+  const clienteId = document.getElementById('ev-cliente-id').value;
+  const eventoId = document.getElementById('ev-id').value;
+  const c = db.clientes.find(x=>x.id===clienteId);
+  if(!c) return;
+
+  const ev = {
+    id: eventoId||uid(),
+    data: document.getElementById('ev-data').value,
+    hora: document.getElementById('ev-hora').value,
+    tipo: document.getElementById('ev-tipo').value,
+    crianca: document.getElementById('ev-crianca').value.trim(),
+    tema: document.getElementById('ev-tema').value.trim(),
+    kit: kitEvModal,
+    custom: document.getElementById('ev-custom').value==='true',
+    entrega: document.getElementById('ev-entrega').value==='true',
+    km: parseFloat(document.getElementById('ev-km').value)||0,
+    frete: parseFloat(document.getElementById('ev-frete').value)||0,
+    endereco: document.getElementById('ev-endereco').value.trim(),
+    total: parseFloat(document.getElementById('ev-total').value)||0,
+    pago: parseFloat(document.getElementById('ev-pago').value)||0,
+    status: statusEvModal,
+    notas: document.getElementById('ev-notas').value.trim(),
+  };
+
+  if(eventoId){
+    const idx = c.eventos.findIndex(e=>e.id===eventoId);
+    if(idx>=0) c.eventos[idx]=ev; else c.eventos.push(ev);
+  } else {
+    c.eventos.push(ev);
+    // Repeat auto-tag: ativado quando há 2+ eventos (qualquer status exceto Arquivado/Cancelado)
+    const evValidos = c.eventos.filter(e=>!['Arquivado','Cancelado'].includes(e.status));
+    if(evValidos.length>1&&!c.tags.includes('Repeat')) c.tags.push('Repeat');
+  }
+
+  salvarDb();
+  fecharModal('modal-ev');
+  toast('✓ Evento salvo!','ok');
+  renderTimeline(c);
+  renderDashboard();
+}
+
+function excluirEventoAtual(){
+  const clienteId = document.getElementById('ev-cliente-id').value;
+  const eventoId = document.getElementById('ev-id').value;
+  if(!eventoId||!confirm('Excluir este evento?')) return;
+  const c = db.clientes.find(x=>x.id===clienteId);
+  if(!c) return;
+  c.eventos = c.eventos.filter(e=>e.id!==eventoId);
+  salvarDb();
+  fecharModal('modal-ev');
+  toast('Evento excluído');
+  renderTimeline(c);
+}
+
+// ════════════════════════════════════════════════
+// MODAL CLIENTE
+// ════════════════════════════════════════════════
+function abrirModalNovoCliente(){
+  document.getElementById('cl-id').value='';
+  document.getElementById('cl-nome').value='';
+  document.getElementById('cl-fone').value='';
+  document.getElementById('cl-notas').value='';
+  document.getElementById('modal-cl-titulo').textContent='Novo cliente';
+  document.getElementById('btn-excluir-cl').style.display='none';
+  document.getElementById('tag-vip').value='false';
+  document.getElementById('tag-vip-toggle').classList.remove('ativo');
+  abrirModal('modal-cl');
+}
+
+function editarClienteAtual(){
+  if(!clienteAtivoId) return;
+  const c = db.clientes.find(x=>x.id===clienteAtivoId);
+  if(!c) return;
+  document.getElementById('cl-id').value=c.id;
+  document.getElementById('cl-nome').value=c.nome;
+  document.getElementById('cl-fone').value=c.fone||'';
+  document.getElementById('cl-notas').value=c.notas||'';
+  document.getElementById('modal-cl-titulo').textContent='Editar cliente';
+  document.getElementById('btn-excluir-cl').style.display='block';
+  const vip=c.tags?.includes('VIP');
+  document.getElementById('tag-vip').value=String(vip);
+  document.getElementById('tag-vip-toggle').classList.toggle('ativo',vip);
+  abrirModal('modal-cl');
+}
+
+function toggleTag(tag){
+  const id='tag-'+tag.toLowerCase();
+  const togId='tag-'+tag.toLowerCase()+'-toggle';
+  const on = document.getElementById(id).value!=='true';
+  document.getElementById(id).value=String(on);
+  document.getElementById(togId).classList.toggle('ativo',on);
+}
+
+function salvarCliente(){
+  const nome = document.getElementById('cl-nome').value.trim();
+  if(!nome){toast('Nome obrigatório','err');return;}
+  const id = document.getElementById('cl-id').value||uid();
+  const tags=[];
+  if(document.getElementById('tag-vip').value==='true') tags.push('VIP');
+  const cl={id,nome,fone:document.getElementById('cl-fone').value.trim(),tags,notas:document.getElementById('cl-notas').value.trim(),criado:hoje(),eventos:[]};
+  const idx = db.clientes.findIndex(c=>c.id===id);
+  if(idx>=0){cl.eventos=db.clientes[idx].eventos;db.clientes[idx]=cl;}
+  else db.clientes.push(cl);
+  salvarDb();
+  fecharModal('modal-cl');
+  toast('✓ Cliente salva!','ok');
+  renderClientes();
+  if(document.getElementById('perfil-overlay').classList.contains('aberto')) abrirPerfil(id);
+}
+
+function excluirClienteAtual(){
+  const id = document.getElementById('cl-id').value;
+  if(!id||!confirm('Excluir esta cliente e todos os eventos?')) return;
+  db.clientes = db.clientes.filter(c=>c.id!==id);
+  salvarDb();
+  fecharModal('modal-cl');
+  fecharPerfil();
+  renderClientes();
+  toast('Cliente excluída');
+}
+
+// ════════════════════════════════════════════════
+// CATÁLOGO
+// ════════════════════════════════════════════════
+function renderCatalogo(){
+  document.getElementById('catalogo-kits').innerHTML = KITS.map(k=>`
+    <div class="kit-card">
+      <div class="kit-nome">${k.nome}</div>
+      <div class="kit-preco">${k.preco?'R$'+k.preco:'Sob consulta'}</div>
+      <div class="kit-desc">${k.desc}</div>
+      <div class="kit-itens">${k.itens.map(it=>`<span class="kit-item">${it}</span>`).join('')}</div>
+    </div>`).join('');
+
+  document.getElementById('catalogo-extras').innerHTML = EXTRAS.map(e=>`
+    <div style="background:white;border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-size:13px;font-weight:500;color:var(--ink);">${e.nome}</div><div style="font-size:11px;color:var(--ink-dim);margin-top:2px;">${e.desc}</div></div>
+      <div style="font-size:14px;font-weight:600;color:var(--gold);flex-shrink:0;margin-left:12px;">${e.preco}</div>
+    </div>`).join('');
+
+  document.getElementById('catalogo-temas').innerHTML =
+    `<div style="display:flex;flex-wrap:wrap;gap:6px;">`+
+    TEMAS.map(t=>`<span style="background:var(--cream-mid);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--ink-soft);">${t}</span>`).join('')+
+    `</div>`;
+}
+
+// ════════════════════════════════════════════════
+// VOZ DA FERNANDA
+// ════════════════════════════════════════════════
+function renderVoz(){
+  const cats = [...new Set(VOZ.map(v=>v.cat))];
+  document.getElementById('voz-cards').innerHTML = cats.map(cat=>{
+    const items = VOZ.filter(v=>v.cat===cat);
+    return `<div style="margin-bottom:16px;">
+      <div class="sec-titulo">${cat}</div>
+      ${items.map((v,i)=>`
+        <div class="voz-card">
+          <div class="voz-head" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+            <span class="voz-titulo">${v.titulo}</span>
+            <span class="voz-label">▾</span>
+          </div>
+          <div class="voz-body" style="display:none;">
+            ${v.obs?`<p style="font-size:11px;color:var(--ink-dim);margin-bottom:8px;">ℹ️ ${v.obs}</p>`:''}
+            <div class="voz-template">${v.template}</div>
+            <button class="btn-copiar" onclick="copiar(\`${v.template.replace(/`/g,'\\`')}\`)">📋 Copiar</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════
+function abrirModal(id){document.getElementById(id).classList.add('aberto');}
+function fecharModal(id){document.getElementById(id).classList.remove('aberto');}
+function toast(msg,tipo=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast '+tipo+' show';
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+function copiar(txt){
+  navigator.clipboard.writeText(txt).then(()=>toast('✓ Copiado!','ok')).catch(()=>toast('Selecione e copie manualmente'));
+}
+
+// ════════════════════════════════════════════════
+// QUICK ACTIONS
+// ════════════════════════════════════════════════
+function qaRealizado(clienteId, evId){
+  const c = db.clientes.find(x=>x.id===clienteId);
+  const ev = c?.eventos.find(e=>e.id===evId);
+  if(!ev) return;
+  if(!confirm(`Marcar "${c.nome}" como Realizado?`)) return;
+  ev.status = 'Realizado';
+  salvarDb();
+  toast('✅ Evento marcado como realizado!','ok');
+  renderDashboard();
+}
+
+function qaPagamento(clienteId, evId, pendente){
+  const c = db.clientes.find(x=>x.id===clienteId);
+  const ev = c?.eventos.find(e=>e.id===evId);
+  if(!ev) return;
+  document.getElementById('pag-cliente-id').value = clienteId;
+  document.getElementById('pag-ev-id').value = evId;
+  document.getElementById('modal-pag-titulo').textContent = `Pagamento — ${c.nome}`;
+  document.getElementById('modal-pag-sub').textContent = `${ev.tema||ev.tipo||'Evento'} · Pendente: R$${pendente}`;
+  document.getElementById('pag-valor').value = pendente;
+  document.getElementById('pag-info').textContent = '';
+  abrirModal('modal-pag');
+  setTimeout(()=>document.getElementById('pag-valor').focus(),100);
+}
+
+function confirmarPagamento(){
+  const clienteId = document.getElementById('pag-cliente-id').value;
+  const evId = document.getElementById('pag-ev-id').value;
+  const valor = parseFloat(document.getElementById('pag-valor').value)||0;
+  if(!valor){toast('Informe o valor','err');return;}
+  const c = db.clientes.find(x=>x.id===clienteId);
+  const ev = c?.eventos.find(e=>e.id===evId);
+  if(!ev) return;
+  const novoPago = (parseFloat(ev.pago)||0) + valor;
+  ev.pago = novoPago;
+  if(novoPago >= (parseFloat(ev.total)||0) && ev.total > 0) ev.status = 'Realizado';
+  salvarDb();
+  fecharModal('modal-pag');
+  toast(`💰 R$${valor.toFixed(0)} registrado!`, 'ok');
+  renderDashboard();
+}
+
+// Fechar modais ao clicar fora
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{if(e.target===ov) ov.classList.remove('aberto');});
+});
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+carregar(); // async — renderDashboard/renderClientes chamados dentro do .then
+</script>
+</body>
+</html>
